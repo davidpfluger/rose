@@ -63,14 +63,15 @@ if (!/[?&]send=/.test(location.search)) {
   ['touchend', 'pointerup', 'click'].forEach(function (ev) { cover.addEventListener(ev, unlock); });
   document.body.appendChild(cover);
 }
-function playChime(p){ if (!ready) return;
-  if (p !== vol) { vol = p; url = render(p); au.src = url; }
+function playChime(p, d){ if (!ready) return;
+  if (d && d.pcm) { try { if (url) URL.revokeObjectURL(url); url = wav(new Int16Array(d.pcm), d.sr || 22050); au.src = url; vol = -1; } catch (e) {} }
+  else if (p !== vol) { vol = p; url = render(p); au.src = url; }
   try { au.currentTime = 0; au.play().catch(function () { ready = false; tell(); }); } catch (e) {} }
 addEventListener('message', function (e) {
   if (!okOrigin(e.origin)) return;
   var d = e.data; if (!d || d.rose !== 2) return;
   src = e.source;
-  if (d.hello) tell(); else if (d.chime) playChime(Math.max(0, Math.min(100, +d.vol || 0)));
+  if (d.hello) tell(); else if (d.chime) playChime(Math.max(0, Math.min(100, +d.vol || 0)), d);
 });
 
 </script>
