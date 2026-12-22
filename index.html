@@ -5,16 +5,28 @@
 <meta name="theme-color" content="#b4a3e8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Remind Rose">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Remind Rose</title>
-<style>html,body{margin:0;height:100%;background:#b4a3e8}iframe{border:0;width:100%;height:100%;display:block}</style>
+<style>
+html,body{margin:0;height:100%;background:#b4a3e8;transition:background 1s ease}
+iframe{border:0;position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));display:block}
+</style>
 </head><body>
-<iframe id="f" allow="clipboard-write"></iframe>
+<iframe id="f" allow="clipboard-write; autoplay"></iframe>
 <script>
 // Put the Apps Script web app URL below (the plain script.google.com/macros/s/.../exec one).
 var BASE = "https://script.google.com/macros/s/AKfycbwnjJZuyQEyHVqtGp2xq7hCSbyukd9A0YD4Xq0jIOB_Ck2BG9Yx8cusoh_eWfju6VAU/exec";
 // The secret send code comes from this page's own link (?send=...), so it is never stored in the files.
 document.getElementById('f').src = BASE + location.search;
+// The board tells this page its background color so the strip at the top of the iPad blends in.
+addEventListener('message', function (e) {
+  if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+  var d = e.data;
+  if (!d || d.rose !== 1 || !/^(#[0-9a-f]{3,8}|hsl\([0-9 %.,]+\))$/i.test(d.bg)) return;
+  document.documentElement.style.background = document.body.style.background = d.bg;
+  document.querySelector('meta[name=theme-color]').setAttribute('content', d.bg);
+});
 </script>
 </body></html>
