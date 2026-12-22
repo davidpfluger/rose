@@ -31,7 +31,9 @@ addEventListener('message', function (e) {
 
 // SOUND: iPads only allow sound from this outer page, not from inside the board, so the chime is played here.
 var f = document.getElementById('f'), au = null, ready = false, vol = -1, url = '';
-function tell(){ try { f.contentWindow.postMessage({ rose: 3, sound: ready }, '*'); } catch (e) {} }
+var src = null; /* the board runs in a frame inside Google's frame, so we answer whoever wrote to us */
+function tell(){ try { src && src.postMessage({ rose: 3, sound: ready }, '*'); } catch (e) {} }
+function okOrigin(o){ try { var h = new URL(o).hostname; return /\.googleusercontent\.com$/.test(h) || h === 'script.google.com'; } catch (e) { return false; } }
 function wav(d, sr){ var n = d.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
   function s(o, t){ for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); }
   s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
@@ -65,10 +67,11 @@ function playChime(p){ if (!ready) return;
   if (p !== vol) { vol = p; url = render(p); au.src = url; }
   try { au.currentTime = 0; au.play().catch(function () { ready = false; tell(); }); } catch (e) {} }
 addEventListener('message', function (e) {
-  if (e.source !== f.contentWindow) return;
+  if (!okOrigin(e.origin)) return;
   var d = e.data; if (!d || d.rose !== 2) return;
+  src = e.source;
   if (d.hello) tell(); else if (d.chime) playChime(Math.max(0, Math.min(100, +d.vol || 0)));
 });
-f.addEventListener('load', function(){ setTimeout(tell, 500); });
+
 </script>
 </body></html>
