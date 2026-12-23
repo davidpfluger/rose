@@ -75,5 +75,27 @@ addEventListener('message', function (e) {
   if (d.hello) tell(); else if (d.chime) playChime(Math.max(0, Math.min(100, +d.vol || 0)), d);
 });
 
+// WHO'S THIS: remembers on this phone who is writing (family link only). The name stays on the phone.
+if (/[?&]send=/.test(location.search)) addEventListener('message', function (e) {
+  var d = e.data; if (!okOrigin(e.origin) || !d || (d.rose !== 5 && d.rose !== 7)) return;
+  try {
+    if (d.rose === 7) localStorage.setItem('rose-key', String(d.key).slice(0, 80));
+    else if (typeof d.who === 'string') localStorage.setItem('rose-who', d.who.slice(0, 40));
+    else e.source.postMessage({ rose: 6, who: localStorage.getItem('rose-who') || '', key: localStorage.getItem('rose-key') || '' }, '*');
+  } catch (x) {}
+});
+
+// SELF-REPAIR (Rose's iPad only): the board checks in here every 30 seconds.
+// If it goes quiet for 5 minutes (frozen or blank), or asks for its new version, load it again from scratch.
+if (!/[?&]send=/.test(location.search)) {
+  var quiet = 0, lastLoad = Date.now();
+  var again = function () { quiet = 0; lastLoad = Date.now(); src = null; f.src = BASE + location.search; };
+  addEventListener('message', function (e) {
+    if (!okOrigin(e.origin) || !e.data) return;
+    if (e.data.rose === 1) quiet = 0;
+    if (e.data.rose === 4 && Date.now() - lastLoad > 600000) again();
+  });
+  setInterval(function () { if (++quiet >= 5) again(); }, 60000);
+}
 </script>
 </body></html>
